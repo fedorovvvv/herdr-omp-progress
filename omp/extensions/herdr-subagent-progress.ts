@@ -12,7 +12,7 @@
 //
 // A batch starts with the first subagent after a prompt and keeps growing while the
 // session spawns more; a new prompt starts a fresh batch once nothing is running.
-// The labels go away when a batch is empty.
+// The labels go away when a batch is empty; the status line entry when it has finished.
 //
 // Lifecycle comes from the public extension events (every subagent session loads this
 // extension too), labels, estimates, steps and outcomes from the `task:subagent:progress`
@@ -206,7 +206,7 @@ export default async function (pi) {
 
   const publish = () => {
     const s = mainId ? summarize(mainId) : null;
-    const status = s ? `⑂ ${s.done}/${s.total} ${s.pct}%${s.now ? ` ${clip(s.now, MAX_STATUS_NOW)}` : ""}` : undefined;
+    const status = s && s.done < s.total ? `⑂ ${s.done}/${s.total} ${s.pct}%${s.now ? ` ${clip(s.now, MAX_STATUS_NOW)}` : ""}` : undefined;
     try {
       ui?.setStatus?.("subagents", status);
     } catch {}

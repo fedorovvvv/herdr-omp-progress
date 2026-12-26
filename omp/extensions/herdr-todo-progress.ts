@@ -1,9 +1,9 @@
 // Shows the main omp session's todo progress in two places:
-// - the omp status line (`status` segment, key "todo"): "☑ 4/11 Current task";
+// - the omp status line (`status` segment, key "todo"): "✓ 4/11 Current task";
 // - the herdr terminal, as labels drawn by the herdr app's agents-stacked mod:
 //     agents.todo     "done/total" (completed and abandoned count as done)
 //     agents.todoNow  the task in progress, or the next pending one
-// Both go away when there is no todo list.
+// Both go away when there is no todo list; the status line entry also when every task is done.
 // @ts-nocheck
 
 import { execFile } from "node:child_process";
@@ -30,7 +30,8 @@ function publish(phases, ctx) {
   const { todo, now } = summarize(phases);
   const short = now.length > MAX_STATUS_NOW ? `${now.slice(0, MAX_STATUS_NOW - 1)}…` : now;
   try {
-    ctx?.ui?.setStatus?.("todo", todo ? `☑ ${todo}${short ? ` ${short}` : ""}` : undefined);
+    // A finished list has nothing left to say; ✓ because some fonts draw ☑ as a colour emoji.
+    ctx?.ui?.setStatus?.("todo", now ? `✓ ${todo} ${short}` : undefined);
   } catch {}
   if (!terminal) return;
   const value = `${todo}\u0000${now}`;
